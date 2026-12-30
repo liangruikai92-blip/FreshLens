@@ -36,6 +36,13 @@ RECIPES = [
     ("彩椒番茄沙拉", ["甜椒", "番茄"]),
 ]
 
+PLANS = [
+    {"name": "月方案", "price": 60, "period": "月", "per": "NT$60 / 月", "note": "彈性體驗，隨時可停"},
+    {"name": "半年方案", "price": 320, "period": "半年", "per": "約 NT$53 / 月", "note": "比月繳省 NT$40"},
+    {"name": "年方案", "price": 620, "period": "一年", "per": "約 NT$52 / 月", "note": "比月繳省 NT$100", "best": True},
+]
+PLAN_NAMES = [p["name"] for p in PLANS]
+
 TEAM = "陳學綸（首頁）・梁芮愷（品牌介紹）・陳欣葦（產品介紹）・賴竺妍（核心功能）・鄭童瑜（影片展示）・郭孟杰（產品體驗）・鄭兆均（聯絡我們）"
 
 st.markdown(
@@ -72,6 +79,7 @@ def init_state():
     ss.custom_n = 0
     ss.scene = "fridge"
     ss.filter_cat = "全部"
+    ss.pre_plan = "年方案"
 
 
 init_state()
@@ -156,6 +164,10 @@ def delete_item(key):
     ss.stock = [s for s in ss.stock if s["key"] != key]
 
 
+def pick_plan(name):
+    ss.pre_plan = name
+
+
 def show_msg(name):
     msg = ss.pop(name, None)
     if msg:
@@ -179,6 +191,8 @@ st.markdown(
 <a href="#features" target="_self">核心功能</a>
 <a href="#video" target="_self">影片展示</a>
 <a href="#demo" target="_self">產品體驗</a>
+<a href="#pricing" target="_self">價格方案</a>
+<a href="#ai" target="_self">AI 協作說明</a>
 <a href="#contact" target="_self">聯絡我們</a>
 </div>
 """,
@@ -196,7 +210,7 @@ with left:
         '<span class="fl-chip">🔔 效期提醒</span>',
         unsafe_allow_html=True,
     )
-    st.markdown("[▶ 觀看介紹影片](#video) 　｜　 [立即體驗](#demo)")
+    st.markdown("[▶ 觀看介紹影片](#video) 　｜　 [立即體驗](#demo) 　｜　 [立即預購](#pricing)")
 with right:
     st.image(str(ASSETS / "hero.jpg"), width="stretch")
 
@@ -232,21 +246,27 @@ st.caption("視覺風格：簡約、清新、現代科技感，以圓角圖形�
 eyebrow("02 · 產品介紹")
 st.header("只需要一支手機", anchor="product")
 p1, p2, p3 = st.columns(3)
-with p1.container(border=True, height=270):
+with p1.container(border=True, height=350):
     st.markdown("### 🎯 產品定位")
     st.write(
         "以 AI 影像辨識為核心的冰箱管理系統。拍下冰箱內部，就能自動辨識裡面有哪些食品或商品，"
         "並進一步做到食材管理、庫存管理與保存期限提醒。"
     )
-with p2.container(border=True, height=270):
+with p2.container(border=True, height=350):
     st.markdown("### 👥 目標客群")
-    st.markdown("- 外宿、租屋的學生與上班族\n- 需要規劃三餐的小家庭\n- 想減少浪費、控制開銷的使用者")
-with p3.container(border=True, height=270):
+    st.markdown(
+        "**主要客群**：有開伙習慣的 2–4 人家庭，尤其是生活忙碌、沒時間經常整理冰箱的雙薪家庭\n\n"
+        "**次要客群**：偶爾下廚、採買與料理時間不固定的使用者\n\n"
+        "**常見使用者**：20–30 歲學生與上班族、30–50 歲外食或自煮族、50–80 歲想避免重複購買的長輩"
+    )
+with p3.container(border=True, height=350):
     st.markdown("### ✨ 產品優勢")
     st.markdown(
-        "- **零硬體門檻：**不必購買智慧冰箱或額外設備\n"
-        "- **操作簡單：**拍一張冰箱照片，就能自動建立庫存\n"
-        "- **辨識可靠：**將 AI 辨識準確度列為重要品質管理項目"
+        "- **零硬體門檻**：不必購買智慧冰箱或額外設備\n"
+        "- **操作簡單**：拍一張冰箱照片，就能自動建立庫存\n"
+        "- **辨識可靠**：將 AI 辨識準確度列為重要品質管理項目\n"
+        "- **集中提醒**：快到期的食材一次通知，不被頻繁推播打擾\n"
+        "- **採買好幫手**：買菜時用手機查看冰箱現有食材，避免重複購買"
     )
 
 # ───────────────────────── 04 核心功能 ─────────────────────────
@@ -410,9 +430,82 @@ with tab_recipe:
                 else:
                     st.markdown(":green[✔ 食材齊全，現在就能做]")
 
-# ───────────────────────── 07 聯絡我們 ─────────────────────────
-eyebrow("06 · 聯絡我們")
-st.header("給我們一些回饋", anchor="contact")
+# ───────────────────────── 07 價格方案 ─────────────────────────
+eyebrow("06 · 價格方案")
+st.header("選一個適合你的方案", anchor="pricing")
+st.caption("所有方案都包含完整功能：AI 食材辨識、庫存管理、期限提醒、食譜推薦。時間越長越划算。")
+for col, plan in zip(st.columns(3), PLANS):
+    with col.container(border=True, height=330):
+        if plan.get("best"):
+            st.markdown(":green-badge[最划算]")
+        else:
+            st.markdown("&nbsp;", unsafe_allow_html=True)
+        st.markdown(f"### {plan['name']}")
+        st.markdown(
+            f"<div style='font-size:2.4rem;font-weight:800;color:#39866A;line-height:1.1'>NT${plan['price']}"
+            f"<span style='font-size:1rem;color:#263F50;font-weight:500'> / {plan['period']}</span></div>",
+            unsafe_allow_html=True,
+        )
+        st.write(plan["per"])
+        st.caption(plan["note"])
+        st.button(
+            "預購",
+            key=f"pick_{plan['name']}",
+            type="primary" if plan.get("best") else "secondary",
+            on_click=pick_plan,
+            args=(plan["name"],),
+            width="stretch",
+        )
+
+st.subheader("預購登記")
+with st.container(border=True):
+    with st.form("preorder_form", border=False):
+        pa, pb, pc = st.columns(3)
+        pre_plan = pa.selectbox("預購方案", PLAN_NAMES, key="pre_plan")
+        pre_name = pb.text_input("姓名", key="pre_name")
+        pre_email = pc.text_input("Email", key="pre_email")
+        pre_sent = st.form_submit_button("送出預購", type="primary")
+    if pre_sent:
+        if not pre_name.strip() or "@" not in pre_email or "." not in pre_email.split("@")[-1]:
+            st.error("請填寫姓名與正確的 Email。")
+        else:
+            st.success(f"謝謝 {pre_name.strip()}，已收到你的「{pre_plan}」預購登記！")
+    st.caption("還有疑問嗎？歡迎到[聯絡我們](#contact)洽詢。")
+
+# ───────────────────────── 08 AI 協作說明 ─────────────────────────
+eyebrow("07 · AI 協作說明")
+st.header("我們如何與 AI 一起完成這個專案", anchor="ai")
+AI_NOTES = [
+    ("🤝 AI 協助的部分", "提供品牌命名與配色建議、產生主視覺概念，以及整理供應鏈流程與可能的風險。"),
+    ("✅ 採用的建議", "採用簡約、清新的科技風格，並將 AI 辨識準確度列為重要的品質管理項目。"),
+    ("✏️ 修改的部分", "AI 生成的供應鏈示意圖偏向實體智慧冰箱的製造與配送，但我們的產品是軟體系統，因此改成以資料取得、系統開發、測試及網站部署為主的流程。"),
+    ("🚫 否決的建議", "不採用必須購買專用智慧冰箱或額外硬體才能使用的產品方向，因為這不符合我們降低設備門檻的核心價值。"),
+]
+for row in (AI_NOTES[:2], AI_NOTES[2:]):
+    for col, (title, text) in zip(st.columns(2), row):
+        with col.container(border=True, height=190):
+            st.markdown(f"**{title}**")
+            st.write(text)
+
+st.subheader("產品中的 AI")
+st.write(
+    "本產品以 AI 影像辨識為核心，自動辨識並記錄冰箱內的食材，降低人工管理的負擔；"
+    "再結合食材保存資訊與 AI 食譜推薦，提供期限提醒與料理建議。"
+    "我們也會評估辨識準確度、食譜推薦的實用性與開發成本，依實際使用需求調整功能，避免過度複雜化。"
+)
+st.markdown("**我們的流程**")
+f1, f2, f3, f4 = st.columns(4)
+for col, (t, d) in zip([f1, f2, f3, f4], [
+    ("1 資料取得", "蒐集食材影像與保存資訊"),
+    ("2 系統開發", "AI 辨識、庫存、提醒與食譜"),
+    ("3 測試", "驗證辨識準確度與使用體驗"),
+    ("4 網站部署", "上線並持續依回饋調整"),
+]):
+    col.markdown(f'<div class="fl-swatch"><b>{t}</b><br><small>{d}</small></div>', unsafe_allow_html=True)
+
+# ───────────────────────── 09 聯絡我們 ─────────────────────────
+eyebrow("08 · 聯絡我們")
+st.header("洽詢與回饋", anchor="contact")
 c1, c2 = st.columns(2)
 with c1.container(border=True):
     st.subheader("聯絡資訊")
@@ -422,7 +515,7 @@ with c2.container(border=True):
     with st.form("contact_form", clear_on_submit=False, border=False):
         name = st.text_input("姓名")
         email = st.text_input("Email")
-        kind = st.selectbox("類型", ["使用意見", "功能建議", "合作洽談", "其他"])
+        kind = st.selectbox("類型", ["預購洽詢", "使用意見", "功能建議", "合作洽談", "其他"])
         message = st.text_area("訊息", height=110)
         sent = st.form_submit_button("送出", type="primary")
     if sent:
